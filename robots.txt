@@ -1,5 +1,9 @@
 User-agent: *
 Allow: /
 Disallow: /herramientas/
+Disallow: /admin/
+Disallow: /supabase/
+Disallow: /docs/
+Disallow: /pedido.html
 
 Sitemap: https://www.importadoraanamile.com/sitemap.xml
