@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Hacer mi pedido | Importadora Anamile</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="stylesheet" href="estilos.css?v=13"><link rel="stylesheet" href="sistema/pedido.css?v=1">
+</head><body>
+<header class="header"><nav class="nav"><a class="logo" href="index.html" aria-label="Importadora Anamile, inicio"><img src="logo-sm.png" width="52" height="52" alt="Anamile Importadora"></a><div class="nav-r"><a class="btn ghost" href="index.html#seleccion">← Volver a mi selección</a></div></nav></header>
+<main class="container pd">
+  <h1>Hacer mi pedido</h1>
+  <p class="pd-lead">Revisa tus productos, completa tus datos y confirma. Adriana revisará tu pedido y te escribirá por WhatsApp para confirmar disponibilidad y pago.</p>
+
+  <div id="pdOff" class="pd-card pd-off" hidden>
+    <h2>Pedidos en línea no disponibles por ahora</h2>
+    <p>Puedes enviarnos tu selección por WhatsApp como siempre y te atendemos enseguida.</p>
+    <a class="btn" href="index.html#seleccion">Enviar mi selección por WhatsApp</a>
+  </div>
+
+  <div id="pdEmpty" class="pd-card" hidden>
+    <h2>Tu selección está vacía</h2>
+    <p>Agrega productos desde el catálogo y vuelve aquí para hacer tu pedido.</p>
+    <a class="btn" href="index.html#catalogo">Ver catálogo</a>
+  </div>
+
+  <form id="pdForm" class="pd-grid" novalidate hidden>
+    <section class="pd-card" aria-labelledby="t1">
+      <h2 id="t1">1. Tus productos</h2>
+      <ul class="pd-items" id="pdItems"></ul>
+      <div class="pd-total"><span>Total estimado</span><b id="pdTotal">—</b></div>
+      <p class="pd-note" id="pdNote"></p>
+      <a class="pd-link" href="index.html#seleccion">Cambiar cantidades o productos</a>
+    </section>
+
+    <section class="pd-card" aria-labelledby="t2">
+      <h2 id="t2">2. Tus datos</h2>
+      <label>Nombres y apellidos *<input id="fNombre" autocomplete="name" maxlength="100" required></label>
+      <label>Celular (WhatsApp) *<input id="fCel" inputmode="tel" autocomplete="tel" maxlength="15" placeholder="9XX XXX XXX" required></label>
+      <label>DNI <small>(opcional; sirve para verificar tu identidad al recoger)</small><input id="fDni" inputmode="numeric" maxlength="8" pattern="[0-9]{8}"></label>
+
+      <h2>3. Pago y recojo</h2>
+      <label>Método de pago *<select id="fMetodo" required></select></label>
+      <p class="pd-help" id="fMetodoInfo" hidden></p>
+      <fieldset class="pd-radios"><legend>¿Cómo pagarás? *</legend>
+        <label><input type="radio" name="modPago" value="pago_total" checked> Pago total</label>
+        <label><input type="radio" name="modPago" value="adelanto"> Adelanto parcial</label>
+        <label><input type="radio" name="modPago" value="pago_al_recoger"> Pago al recoger</label>
+      </fieldset>
+      <fieldset class="pd-radios"><legend>Entrega *</legend>
+        <label><input type="radio" name="modEntrega" value="recojo_tienda" checked> Recojo en tienda</label>
+        <label><input type="radio" name="modEntrega" value="envio_a_coordinar"> Envío (lo coordinamos por WhatsApp)</label>
+      </fieldset>
+      <div class="pd-row">
+        <label>Fecha estimada de recojo<input type="date" id="fFecha"></label>
+        <label>Horario<select id="fFranja"><option value="">Cualquiera</option><option value="manana">Mañana</option><option value="tarde">Tarde</option><option value="noche">Noche</option></select></label>
+      </div>
+      <label>Observaciones<textarea id="fObs" maxlength="1000" rows="3" placeholder="Ejemplo: quiero envolverlo para regalo"></textarea></label>
+
+      <details class="pd-comp" id="compBox"><summary>¿Ya pagaste? Adjunta tu comprobante (opcional)</summary>
+        <label>Comprobante (foto o PDF, máx. 5 MB)<input type="file" id="fComp" accept="image/jpeg,image/png,image/webp,image/heic,application/pdf"></label>
+        <div class="pd-row">
+          <label>Monto pagado (S/)<input id="fMonto" inputmode="decimal" placeholder="200.00"></label>
+          <label>N.º de operación<input id="fRef" maxlength="60"></label>
+        </div>
+        <p class="pd-help">Tu pago quedará <b>pendiente de verificación</b> hasta que lo confirmemos.</p>
+      </details>
+
+      <label class="pd-check"><input type="checkbox" id="fAcepto" required><span>Acepto que Importadora Anamile use mis datos solo para atender este pedido, según su <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a> (Ley N.º 29733).</span></label>
+      <p class="pd-err" id="pdErr" role="alert" hidden></p>
+      <button class="btn pd-send" id="pdSend" type="submit">Confirmar pedido</button>
+      <p class="pd-help">No se realiza ningún cobro automático. Los precios se confirman al revisar tu pedido.</p>
+    </section>
+  </form>
+
+  <section id="pdOk" class="pd-card pd-ok" hidden aria-live="polite">
+    <div class="pd-ok-ic" aria-hidden="true">✓</div>
+    <h2>¡Recibimos tu pedido!</h2>
+    <p>Tu código de pedido es</p>
+    <p class="pd-code" id="okCode"></p>
+    <p><b>Estado: pendiente de revisión.</b> Te escribiremos por WhatsApp para confirmar la disponibilidad, el pago y el recojo.</p>
+    <p class="pd-help" id="okExtra"></p>
+    <p class="pd-help">Guarda tu código. Lo necesitarás para consultar tu pedido y al recogerlo.</p>
+    <a class="btn" href="index.html">Volver al catálogo</a>
+  </section>
+</main>
+<script src="productos.js?v=17"></script>
+<script src="sistema/vendor/supabase-2.120.0.js"></script>
+<script src="sistema/config.js?v=1"></script>
+<script src="sistema/comun.js?v=1"></script>
+<script src="sistema/pedido.js?v=1"></script>
+</body></html>

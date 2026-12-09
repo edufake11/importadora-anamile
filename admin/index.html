@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<title>Panel Anamile</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Playfair+Display:wght@700&display=swap">
+<link rel="stylesheet" href="admin.css?v=1">
+</head><body>
+<div id="login" class="login" hidden>
+  <form class="login-card" id="loginForm">
+    <img src="../logo-anamile.webp" alt="Importadora Anamile" width="120" height="120">
+    <h1>Panel de ventas</h1>
+    <p class="muted">Ingresa con tu correo y contraseña.</p>
+    <label>Correo<input type="email" id="lEmail" autocomplete="username" required></label>
+    <label>Contraseña<input type="password" id="lPass" autocomplete="current-password" required minlength="8"></label>
+    <p class="err" id="lErr" role="alert" hidden></p>
+    <button class="b b-pri b-lg" id="lBtn">Ingresar</button>
+  </form>
+</div>
+<div id="noconfig" class="login" hidden>
+  <div class="login-card"><img src="../logo-anamile.webp" alt="" width="120" height="120"><h1>Falta conectar la base de datos</h1>
+  <p class="muted">Pega la URL y la clave pública de Supabase en <b>sistema/config.js</b>. La guía está en <b>docs/SISTEMA-PEDIDOS.md</b>.</p></div>
+</div>
+<div id="app" class="app" hidden>
+  <aside class="side" id="side">
+    <a class="brand" href="#inicio"><img src="../logo-sm.png" alt="" width="40" height="40"><span>Anamile<small>Panel de ventas</small></span></a>
+    <nav id="menu" aria-label="Menú principal"></nav>
+    <div class="side-foot"><span id="who"></span><button class="b b-link" id="logout">Cerrar sesión</button></div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <button class="b b-ic only-m" id="menuBtn" aria-label="Menú">☰</button>
+      <form class="search" id="qForm" role="search"><input id="q" type="search" placeholder="Buscar pedido por código, nombre, DNI o celular" aria-label="Buscar pedidos"></form>
+      <button class="b b-ic bell" id="bell" aria-label="Notificaciones" aria-haspopup="true">🔔<span id="bellN" hidden></span></button>
+      <div class="notif" id="notif" hidden></div>
+    </header>
+    <main id="view" class="view" tabindex="-1"></main>
+  </div>
+</div>
+<dialog id="dlg"></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../sistema/vendor/supabase-2.120.0.js"></script>
+<script src="../sistema/config.js?v=1"></script>
+<script src="../sistema/comun.js?v=1"></script>
+<script src="admin.js?v=1"></script>
+</body></html>
