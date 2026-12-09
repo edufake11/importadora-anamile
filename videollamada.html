@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Solicitar videollamada | Importadora Anamile</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="stylesheet" href="estilos.css?v=13"><link rel="stylesheet" href="sistema/pedido.css?v=1">
+</head><body>
+<header class="header"><nav class="nav"><a class="logo" href="index.html" aria-label="Importadora Anamile, inicio"><img src="logo-sm.png" width="52" height="52" alt="Anamile Importadora"></a><div class="nav-r"><a class="btn ghost" href="index.html#catalogo">← Volver al catálogo</a></div></nav></header>
+<main class="container pd" style="max-width:720px">
+  <h1>Solicitar videollamada</h1>
+  <p class="pd-lead">¿Quieres ver los productos en vivo antes de comprar? Déjanos tus datos y una asesora te llamará por <b>videollamada de WhatsApp</b> desde uno de nuestros números oficiales.</p>
+
+  <div id="vlOff" class="pd-card pd-off" hidden>
+    <h2>Las videollamadas no están disponibles por ahora</h2>
+    <p>Escríbenos por WhatsApp y coordinamos contigo.</p>
+    <a class="btn" href="https://wa.me/51906990985?text=Hola%2C%20Importadora%20Anamile%20%F0%9F%8E%80%0AQuisiera%20una%20videollamada%20para%20ver%20productos." target="_blank" rel="noopener noreferrer">Escribir por WhatsApp</a>
+  </div>
+
+  <form id="vlForm" class="pd-card" novalidate hidden>
+    <label>Nombres y apellidos *<input id="vNombre" autocomplete="name" maxlength="100" required></label>
+    <label>Número de WhatsApp *<input id="vCel" inputmode="tel" autocomplete="tel" maxlength="15" placeholder="9XX XXX XXX" required></label>
+    <label>¿Qué productos quieres ver? *<select id="vCat" required></select></label>
+    <label>Motivo de la videollamada *<textarea id="vMotivo" maxlength="500" rows="3" required placeholder="Ejemplo: quiero ver los joyeros de dos pisos y sus colores"></textarea></label>
+    <div class="pd-row">
+      <label>Día de preferencia<input type="date" id="vFecha"></label>
+      <label>Horario<select id="vFranja"><option value="">Cualquiera</option><option value="manana">Mañana</option><option value="tarde">Tarde</option><option value="noche">Noche</option></select></label>
+    </div>
+    <label>Otro detalle del horario <small>(opcional)</small><input id="vHorario" maxlength="120" placeholder="Ejemplo: después de las 4 p. m."></label>
+    <p class="pd-help">Atendemos de lunes a sábado de 9:00 a. m. a 8:00 p. m. Te escribiremos por WhatsApp para confirmar la hora. No hacemos llamadas automáticas.</p>
+    <label class="pd-check"><input type="checkbox" id="vAcepto" required><span>Acepto que Importadora Anamile use mis datos solo para atender esta solicitud, según su <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a> (Ley N.º 29733).</span></label>
+    <p class="pd-err" id="vErr" role="alert" hidden></p>
+    <button class="btn pd-send" id="vSend" type="submit">Solicitar videollamada</button>
+  </form>
+
+  <section id="vlOk" class="pd-card pd-ok" hidden aria-live="polite">
+    <div class="pd-ok-ic" aria-hidden="true">✓</div>
+    <h2>¡Recibimos tu solicitud!</h2>
+    <p>Tu código es</p>
+    <p class="pd-code" id="vOkCode"></p>
+    <p>Una asesora te escribirá por WhatsApp para coordinar la videollamada. Guarda nuestro número para reconocer el mensaje.</p>
+    <a class="btn" href="index.html#catalogo">Volver al catálogo</a>
+  </section>
+</main>
+<script src="sistema/vendor/supabase-2.120.0.js"></script>
+<script src="sistema/config.js?v=1"></script>
+<script src="sistema/comun.js?v=1"></script>
+<script src="sistema/videollamada.js?v=1"></script>
+</body></html>
