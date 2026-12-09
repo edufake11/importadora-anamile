@@ -101,6 +101,20 @@ begin
   res := public.empleada_mis_pedidos();
   if jsonb_array_length(res) = 1 and (res->0->>'id')::bigint = pid then ok := ok + 1; r := r || E'\nOK    empleada ve solo su pedido asignado (con productos, códigos y cantidades)';
   else mal := mal + 1; r := r || E'\nFALLO empleada ve ' || jsonb_array_length(res) || ' pedidos'; end if;
+  -- Lectura directa por la API bloqueada: solo empleada_mis_pedidos()
+  select count(*) into n from public.pedidos;
+  if n = 0 then ok := ok + 1; r := r || E'\nOK    la empleada NO puede leer la tabla de pedidos directamente (API)';
+  else mal := mal + 1; r := r || E'\nFALLO la empleada lee ' || n || ' pedidos directamente'; end if;
+  select count(*) into n from public.pedidos where cliente_dni is not null or cliente_celular is not null or notas_internas is not null;
+  if n = 0 then ok := ok + 1; r := r || E'\nOK    la empleada NO obtiene DNI, celular completo ni notas internas consultando columnas';
+  else mal := mal + 1; r := r || E'\nFALLO la empleada obtuvo datos personales por la API'; end if;
+  procedure_ok := true;
+  select count(*) into n from public.pedido_items; if n > 0 then procedure_ok := false; end if;
+  select count(*) into n from public.asignaciones; if n > 0 then procedure_ok := false; end if;
+  select count(*) into n from public.videollamadas; if n > 0 then procedure_ok := false; end if;
+  select count(*) into n from public.clientes; if n > 0 then procedure_ok := false; end if;
+  if procedure_ok then ok := ok + 1; r := r || E'\nOK    la empleada NO lee productos de pedidos, asignaciones, videollamadas ni clientes directamente';
+  else mal := mal + 1; r := r || E'\nFALLO la empleada lee tablas directamente'; end if;
   t := res::text;
   if t !~ '999999981' and t !~ '87654321' and res->0->>'cliente_celular_ultimos' like '%981' and res->0->>'cliente_dni_ultimos' like '%321'
      and not (res->0 ? 'total_pagado') and not (res->0 ? 'notas_internas') then

@@ -6,7 +6,8 @@
 --   · agrega columnas opcionales (vacías) al pedido y a las notificaciones,
 --   · crea tablas nuevas (videollamadas, mensajes_internos),
 --   · crea funciones nuevas y reemplaza solo resumen_panel() (misma firma),
---   · ajusta una política de lectura de empleadas para mostrarles menos datos.
+--   · quita a las empleadas la lectura directa de pedidos y productos de pedidos
+--     (desde ahora solo leen lo autorizado mediante empleada_mis_pedidos()).
 -- Toda la migración ocurre en una transacción: si algo falla, no queda nada a medias.
 -- =====================================================================
 begin;
@@ -627,18 +628,18 @@ revoke all on public.videollamadas, public.mensajes_internos from anon, authenti
 grant select on public.videollamadas, public.mensajes_internos to authenticated;
 
 create policy video_admin on public.videollamadas for select to authenticated using (public.es_admin());
-create policy video_empleada on public.videollamadas for select to authenticated
-  using (empleada_id is not null and empleada_id = public.mi_empleada_id());
+-- (Las empleadas leen sus videollamadas solo mediante empleada_mis_videollamadas().)
 create policy mensajes_admin on public.mensajes_internos for select to authenticated using (public.es_admin());
 create policy mensajes_empleada on public.mensajes_internos for select to authenticated
   using (empleada_id = public.mi_empleada_id());
 
--- Menos datos para las empleadas: solo ven por lectura directa sus pedidos EN CURSO
--- (y los cerrados en los últimos 3 días). Antes veían también todo su historial.
+-- Las empleadas YA NO leen pedidos ni productos de pedidos directamente por la API.
+-- En la Fase 1 podían leer la fila completa de sus pedidos (DNI y celular completos, notas
+-- internas de Adriana, montos). Desde ahora solo acceden a lo autorizado mediante
+-- empleada_mis_pedidos(), que devuelve DNI y celular ocultos y nada de notas internas ni pagos.
+-- Adriana (pedidos_admin, items_admin) no cambia.
 drop policy if exists pedidos_empleada on public.pedidos;
-create policy pedidos_empleada on public.pedidos for select to authenticated
-  using (empleada_id is not null and empleada_id = public.mi_empleada_id()
-         and (estado not in ('entregado','cancelado') or updated_at > now() - interval '3 days'));
+drop policy if exists items_empleada on public.pedido_items;
 
 -- Funciones: nada es ejecutable por defecto; se habilita una por una.
 revoke execute on function public.seguimiento_pedido(), public.poner_codigo_videollamada(), public.proteger_mensaje(),

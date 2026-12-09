@@ -10,7 +10,7 @@ Objetivo: que las empleadas dejen de enviar catálogos PDF uno por uno y trabaje
 | `empleadas.user_id` y el rol `empleada` ya existían; `mi_empleada_id()` ya restringía los pedidos. | Se reutilizan. Adriana enlaza la cuenta desde el panel (`vincular_cuenta_empleada`), sin SQL. |
 | `asignaciones`, `notificaciones` (con Realtime), `auditoria`, `limitar()` y plantillas de WhatsApp. | Se reutilizan para avisos, historial, límite de solicitudes y el primer mensaje de la videollamada. |
 | `resumen_panel()` devolvía `videollamadas: 0` y el menú decía «Fase 2». | Se reemplaza `resumen_panel()` (misma firma) con indicadores reales. |
-| **Incompatibilidad:** la política de la Fase 1 deja a la empleada leer por la API la **fila completa** de sus pedidos (incluye DNI y celular completos, notas internas). Una de las 23 pruebas («empleada ve solo su pedido asignado») depende de esa lectura directa. | Para no romper esa prueba se mantiene la lectura directa, pero **limitada a pedidos en curso y cerrados hace menos de 3 días**. El panel nuevo **no** usa esa lectura: usa `empleada_mis_pedidos()`, que devuelve solo lo mínimo (DNI y celular ocultos salvo los 3 últimos dígitos, sin pagos ni notas internas). Ver «Limitaciones». |
+| **Incompatibilidad:** la política de la Fase 1 dejaba a la empleada leer por la API la **fila completa** de sus pedidos (DNI y celular completos, notas internas de Adriana, montos), y una de las 23 pruebas («empleada ve solo su pedido asignado») dependía de esa lectura directa. | **Se eliminó la lectura directa** de `pedidos` y `pedido_items` para las empleadas (y de `videollamadas`). Solo acceden a lo autorizado mediante `empleada_mis_pedidos()` y `empleada_mis_videollamadas()`. La prueba de la Fase 1 se actualizó: si la Fase 2 está aplicada, comprueba que la lectura directa devuelve 0 filas y que la función devuelve su pedido; sin la Fase 2 sigue comprobando lo de antes. |
 | **Error encontrado en la Fase 1:** la lista desplegable de la campana del panel de Adriana mostraba enlaces como texto. | Corregido. |
 
 ## 2. Funcionalidades implementadas
@@ -67,7 +67,7 @@ Objetivo: que las empleadas dejen de enviar catálogos PDF uno por uno y trabaje
   - ver pedidos, mensajes o videollamadas de otra;
   - dar instrucciones;
   - editar mensajes.
-- Datos mínimos: el panel de empleadas no recibe DNI ni celular completos, notas internas ni pagos.
+- Datos mínimos: las empleadas **no pueden leer las tablas** `pedidos`, `pedido_items`, `videollamadas`, `pagos`, `clientes` ni `asignaciones` por la API. Solo usan funciones que devuelven lo autorizado: sin DNI ni celular completos (solo los 3 últimos dígitos), sin notas internas y sin pagos. La excepción es el WhatsApp del cliente de una videollamada que tienen asignada, porque lo necesitan para llamar.
 - Desactivar a una empleada o quitarle el acceso la deja fuera de inmediato; su sesión abierta se cierra en la siguiente comprobación.
 - Historial (`auditoria`, solo se agrega) de cada acción: confirmar, preparar, listo, llegada, entrega solicitada, mensajes, instrucciones confirmadas, videollamadas, enlace y retiro de cuentas.
 - Sin claves secretas: el navegador solo usa la clave pública (ya existente).
@@ -76,12 +76,12 @@ Objetivo: que las empleadas dejen de enviar catálogos PDF uno por uno y trabaje
 
 | Prueba | Resultado (PostgreSQL 16 local con las migraciones reales) |
 |---|---|
-| `supabase/verificar-seguridad.sql` (las 23 de la Fase 1), con la Fase 2 aplicada | **23 OK, 0 fallos** |
-| `supabase/verificar-seguridad-fase2.sql` (nueva, para el SQL Editor de Supabase) | **28 OK, 0 fallos** |
-| `supabase/tests/01_fase1_flujo.sql` con la Fase 2 aplicada | **14/14 OK** + persistencia |
+| `supabase/verificar-seguridad.sql` (las 23 de la Fase 1, prueba de visibilidad actualizada) | **23 OK** sin la Fase 2 y **23 OK** con la Fase 2 |
+| `supabase/verificar-seguridad-fase2.sql` (nueva, para el SQL Editor de Supabase; incluye 3 pruebas de lectura directa bloqueada) | **31 OK, 0 fallos** |
+| `supabase/tests/01_fase1_flujo.sql` sin y con la Fase 2 | **14/14 OK** en ambos casos |
 | `supabase/tests/02_fase2_flujo.sql` (nueva) | **11/11 OK** |
-| `supabase/tests/e2e/flujo-completo.js` (Fase 1 en navegador) | **17/17 OK** |
-| `supabase/tests/e2e/flujo-fase2.js` (nueva, navegador; celular 390×844 y escritorio) | **15/15 OK** |
+| `supabase/tests/e2e/flujo-completo.js` (Fase 1 en navegador) | **17/17 OK** sin y con la Fase 2 |
+| `supabase/tests/e2e/flujo-fase2.js` (nueva, navegador; celular 390×844 y escritorio; incluye intentos de lectura directa por la API) | **15/15 OK** |
 
 Cómo ejecutarlas:
 ```bash
@@ -97,16 +97,15 @@ node supabase/tests/e2e/flujo-fase2.js      # con la base recién creada
 ## 4. Puesta en marcha (pasos pendientes, en este orden)
 
 1. **Migración** · Supabase → *SQL Editor* → *New query* → pega todo `supabase/migrations/20261209000100_fase2_empleadas_videollamadas.sql` → *Run*. Debe decir «Success». Ejecútala **una sola vez**: si la repites, se detiene sola con «ya fue aplicada» sin tocar nada. **No vuelvas a ejecutar la de la Fase 1.**
-2. **Verificación** · *New query* → `supabase/verificar-seguridad-fase2.sql` → *Run* → debe decir `RESULTADO FASE 2: 28 OK, 0 FALLOS`. Luego `supabase/verificar-seguridad.sql` → `23 OK, 0 FALLOS`. El mensaje en rojo es intencional: así se deshacen los datos de prueba.
+2. **Verificación** · *New query* → `supabase/verificar-seguridad-fase2.sql` → *Run* → debe decir `RESULTADO FASE 2: 31 OK, 0 FALLOS`. Luego `supabase/verificar-seguridad.sql` → `23 OK, 0 FALLOS`. El mensaje en rojo es intencional: así se deshacen los datos de prueba.
 3. **Autenticación** · *Authentication → Sign In / Providers*: confirma que **«Allow new users to sign up» está apagado**.
 4. **Realtime** (opcional, recomendado) · *Database → Publications → supabase_realtime*: verifica que estén `notificaciones`, `mensajes_internos` y `videollamadas` (la migración las agrega si la publicación existe). Sin Realtime los avisos llegan igual cada 20 s.
-5. **Publicar** · unir el Pull Request a `main`. En ese momento aparecen el botón «Solicitar videollamada» y el panel `/equipo/`. Hazlo **después** de los pasos 1 a 3: si publicas antes de migrar, el botón llevará a una página que dirá «no disponible por ahora».
+5. **Publicar** · unir el Pull Request a `main` (si por error se publica antes de migrar, el panel de Adriana sigue funcionando, pero el botón de videollamada dirá «no disponible» y `/equipo/` no dejará entrar). En ese momento aparecen el botón «Solicitar videollamada» y el panel `/equipo/`. Hazlo **después** de los pasos 1 a 3: si publicas antes de migrar, el botón llevará a una página que dirá «no disponible por ahora».
 6. **Cuentas de las cuatro empleadas** · sigue `docs/GUIA-CUENTAS-EMPLEADAS.md`.
 7. **Plantilla** (opcional) · Centro de WhatsApp → «Videollamada: primer mensaje de la empleada»: ajusta el saludo que usan las empleadas.
 
 ## 5. Limitaciones
 
-- **Lectura directa de pedidos por la API (heredada de la Fase 1).** Una empleada con conocimientos técnicos podría usar su propia sesión para leer las filas completas de **sus propios** pedidos en curso o cerrados hace menos de 3 días, incluido el DNI o el celular completos. No puede leer pedidos de otras, ni pagos ni clientes. Quitarlo del todo exige cambiar una de las 23 pruebas de la Fase 1; se puede hacer en una fase posterior si lo autorizas.
 - **Avisos con el panel cerrado:** las notificaciones push con el navegador cerrado requieren claves VAPID y una función del servidor con una clave secreta, así que no se implementaron. Los avisos llegan con el panel abierto, aunque esté en segundo plano. Recomendación: instalar el panel en la pantalla principal.
 - **Contraseña olvidada:** no hay un flujo de «olvidé mi contraseña» en el panel. Se restablece desde Supabase (ver la guía).
 - **WhatsApp:** el panel abre WhatsApp con el texto listo, pero el envío y la videollamada los hace la persona. La bandeja unificada o el envío automático requieren la API oficial de WhatsApp Business (Fase 4).
@@ -116,7 +115,7 @@ node supabase/tests/e2e/flujo-fase2.js      # con la base recién creada
 
 **Nuevos**
 - `supabase/migrations/20261209000100_fase2_empleadas_videollamadas.sql`: migración incremental.
-- `supabase/verificar-seguridad-fase2.sql`: 28 comprobaciones para el SQL Editor.
+- `supabase/verificar-seguridad-fase2.sql`: 31 comprobaciones para el SQL Editor.
 - `supabase/crear-usuario-empleada.sql`: alternativa por SQL para dar acceso.
 - `supabase/tests/02_fase2_flujo.sql`, `supabase/tests/e2e/flujo-fase2.js`: pruebas.
 - `equipo/index.html`, `equipo/equipo.js`, `equipo/equipo.css`, `equipo/equipo.webmanifest`: panel de empleadas.
@@ -133,6 +132,8 @@ node supabase/tests/e2e/flujo-fase2.js      # con la base recién creada
 - `index.html`: botón «Solicitar videollamada», en la portada y en el menú de WhatsApp. Solo aparece con Supabase configurado.
 - `sw.js`: al tocar un aviso del navegador se abre el panel (nada más cambia en la caché).
 - `robots.txt`: no indexar `/equipo/` ni `videollamada.html`.
+- `supabase/verificar-seguridad.sql`: la prueba «empleada ve solo su pedido asignado» comprueba, con la Fase 2 aplicada, que no hay lectura directa y que se usa `empleada_mis_pedidos()`. Siguen siendo 23 pruebas.
+- `supabase/tests/01_fase1_flujo.sql`: el mismo ajuste en la prueba 9.
 - `supabase/tests/e2e/supabase-simulado.js`: admite el filtro `not.is.null`.
 - `docs/SISTEMA-PEDIDOS.md`: estado de las fases.
 

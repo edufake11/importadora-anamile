@@ -46,7 +46,7 @@ Si sale «No existe un usuario con ese correo», revisa que el correo esté escr
 
 | Puede | No puede (la base de datos lo rechaza) |
 |---|---|
-| Ver solo los pedidos y videollamadas que Adriana le asigna | Ver pedidos de otras empleadas |
+| Ver solo los pedidos y videollamadas que Adriana le asigna (únicamente a través de su panel) | Ver pedidos de otras empleadas, o leer las tablas de pedidos directamente por la API |
 | Ver productos, fotos, códigos y cantidades | Cambiar precios |
 | Ver el nombre del cliente, el código del pedido y los **últimos 3 dígitos** del DNI y del celular | Ver el DNI o el celular completos del cliente (salvo el WhatsApp del cliente de una videollamada asignada) |
 | Ver el saldo pendiente | Registrar, confirmar o anular pagos |

@@ -146,13 +146,16 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
       r.resumen = (await sb.rpc('resumen_panel')).error ? 'rechazado' : 'PERMITIDO';
       r.precio = (await sb.rpc('fijar_precio_item', { p_item_id: 1, p_precio: 1, p_motivo: null })).error ? 'rechazado' : 'PERMITIDO';
       const pg = await sb.from('pagos').select('*'); r.pagos = pg.error ? 'rechazado' : pg.data.length ? 'VISIBLES' : 'ninguno';
+      const pd = await sb.from('pedidos').select('cliente_dni,cliente_celular,notas_internas'); r.tabla_pedidos = pd.error ? 'rechazado' : pd.data.length ? 'VISIBLES' : 'ninguno';
+      const it = await sb.from('pedido_items').select('*'); r.tabla_items = it.error ? 'rechazado' : it.data.length ? 'VISIBLES' : 'ninguno';
+      const vd = await sb.from('videollamadas').select('celular'); r.tabla_videollamadas = vd.error ? 'rechazado' : vd.data.length ? 'VISIBLES' : 'ninguno';
       const cl = await sb.from('clientes').select('*'); r.clientes = cl.error ? 'rechazado' : cl.data.length ? 'VISIBLES' : 'ninguno';
       const up = await sb.from('pedidos').update({ saldo: 0 }).eq('id', pid); r.editar = up.error ? 'rechazado' : 'PERMITIDO';
       return r;
     }, Number(pid));
     if (Object.values(intentos).some(v => /PERMITIDO|VISIBLES/.test(v))) falla('la empleada pudo: ' + JSON.stringify(intentos));
     if (sqlAdmin('select estado::text||saldo::text from pedidos where id=' + pid) !== 'listo151.50') falla('el pedido cambió');
-    paso('La base rechaza a la empleada: pagos, entregas, precios, ventas, clientes y edición directa ' + JSON.stringify(intentos));
+    paso('La base rechaza a la empleada: pagos, entregas, precios, ventas, clientes, lectura directa de pedidos (DNI, celular, notas) y edición directa ' + JSON.stringify(intentos));
 
     // 9. Lucía (otra empleada) no ve nada de Rosa
     const emp2 = await nuevaPagina(390, 844);

@@ -1,5 +1,7 @@
 -- =====================================================================
 -- Verificación de seguridad y funcionamiento · Importadora Anamile (Fase 1)
+-- Sirve antes y después de la Fase 2: si la Fase 2 está aplicada, comprueba que la empleada
+-- solo ve su pedido mediante empleada_mis_pedidos() y que NO puede leer la tabla directamente.
 -- Se ejecuta en Supabase → SQL Editor DESPUÉS de la migración.
 -- No deja ningún dato: todo ocurre en una transacción que se deshace al final.
 -- Ejecútalo antes de abrir los pedidos al público (o en un momento sin pedidos entrando).
@@ -12,7 +14,7 @@ declare
   ok int := 0; mal int := 0;
   adm uuid := gen_random_uuid(); e1 uuid := gen_random_uuid(); e2 uuid := gen_random_uuid(); intruso uuid := gen_random_uuid();
   emp1 bigint; emp2 bigint; res jsonb; pid bigint; p public.pedidos; n int; k uuid := gen_random_uuid();
-  sec record; secs jsonb := '{}';
+  sec record; secs jsonb := '{}'; res_n int;
 begin
   -- Los contadores (secuencias) no se deshacen solos: se guardan para dejarlos igual al final
   -- y que el primer pedido real siga siendo el siguiente número.
@@ -92,8 +94,17 @@ begin
   -- 4. Empleadas: cada una ve solo lo suyo
   execute 'set local role authenticated';
   perform set_config('request.jwt.claim.sub', e1::text, true); perform set_config('request.jwt.claims', json_build_object('sub', e1, 'role', 'authenticated')::text, true);
-  select count(*) into n from public.pedidos;
-  if n = 1 then ok := ok + 1; r := r || E'\nOK    empleada ve solo su pedido asignado'; else mal := mal + 1; r := r || E'\nFALLO empleada 1 ve ' || n || ' pedidos'; end if;
+  -- Con la Fase 2 aplicada, la empleada ya no lee la tabla de pedidos: solo usa empleada_mis_pedidos(),
+  -- que devuelve los datos autorizados (sin DNI ni celular completos ni notas internas).
+  if to_regprocedure('public.empleada_mis_pedidos()') is not null then
+    select count(*) into n from public.pedidos;
+    execute 'select jsonb_array_length(public.empleada_mis_pedidos())' into res_n;
+    if n = 0 and res_n = 1 then ok := ok + 1; r := r || E'\nOK    empleada ve solo su pedido asignado (por empleada_mis_pedidos; sin lectura directa de la tabla)';
+    else mal := mal + 1; r := r || E'\nFALLO empleada 1: lectura directa ' || n || ' filas, por la función ' || coalesce(res_n, -1) || ' pedidos'; end if;
+  else
+    select count(*) into n from public.pedidos;
+    if n = 1 then ok := ok + 1; r := r || E'\nOK    empleada ve solo su pedido asignado'; else mal := mal + 1; r := r || E'\nFALLO empleada 1 ve ' || n || ' pedidos'; end if;
+  end if;
   select count(*) into n from public.pagos;
   if n = 0 then ok := ok + 1; r := r || E'\nOK    empleada no ve pagos'; else mal := mal + 1; r := r || E'\nFALLO empleada ve pagos'; end if;
   begin perform public.registrar_pago(pid, 1, 'yape'); mal := mal + 1; r := r || E'\nFALLO empleada registró un pago';
@@ -102,6 +113,9 @@ begin
   execute 'set local role authenticated';
   perform set_config('request.jwt.claim.sub', e2::text, true); perform set_config('request.jwt.claims', json_build_object('sub', e2, 'role', 'authenticated')::text, true);
   select count(*) into n from public.pedidos;
+  if to_regprocedure('public.empleada_mis_pedidos()') is not null then
+    execute 'select jsonb_array_length(public.empleada_mis_pedidos())' into res_n; n := n + res_n;
+  end if;
   if n = 0 then ok := ok + 1; r := r || E'\nOK    otra empleada no ve pedidos ajenos'; else mal := mal + 1; r := r || E'\nFALLO empleada 2 ve pedidos ajenos'; end if;
   execute 'reset role';
 

@@ -140,7 +140,7 @@
       rpc('resumen_panel'),
       q(sb.from('pedidos').select('id,codigo,created_at,cliente_nombre,estado,estado_pago,total').in('estado', ['nuevo', 'en_revision']).order('created_at', { ascending: true }).limit(12)),
       q(sb.from('pagos').select('id,monto,metodo,created_at,pedidos(id,codigo,cliente_nombre)').eq('estado', 'reportado').order('created_at').limit(12)),
-      q(sb.from('pedidos').select('id,codigo,cliente_nombre,empleada_id,saldo,cliente_llego_at,entrega_solicitada_at').eq('estado', 'listo').not('cliente_llego_at', 'is', null).order('cliente_llego_at').limit(20))]);
+      q(sb.from('pedidos').select('id,codigo,cliente_nombre,empleada_id,saldo,cliente_llego_at,entrega_solicitada_at').eq('estado', 'listo').not('cliente_llego_at', 'is', null).order('cliente_llego_at').limit(20)).catch(() => [])]);  // sin la migración de la Fase 2: vacío
     const k = (n, t, href, c, hot, money) => h('a', { class: 'kpi' + (hot && Number(n) > 0 ? ' hot' : '') + (money ? ' money' : ''), href, style: c ? '--c:' + c : null }, h('b', null, money ? A.soles(n) : String(n)), h('span', null, t));
     view().replaceChildren(
       h('div', { class: 'ph-head' }, h('h1', null, 'Hola, ' + S.yo.nombre.split(' ')[0]), h('span', { class: 'muted' }, new Date().toLocaleDateString('es-PE', { timeZone: A.TZ, weekday: 'long', day: 'numeric', month: 'long' }))),
@@ -241,7 +241,7 @@
     const [p, items, pagos, hist, obs] = await Promise.all([
       q(sb.from('pedidos').select('*').eq('id', id).maybeSingle()), q(sb.from('pedido_items').select('*').eq('pedido_id', id).order('id')),
       q(sb.from('pagos').select('*').eq('pedido_id', id).order('created_at')), q(sb.from('auditoria').select('created_at,actor_nombre,detalle,accion').eq('pedido_id', id).order('created_at', { ascending: false }).limit(100)),
-      q(sb.from('mensajes_internos').select('*').eq('pedido_id', id).order('created_at'))]);
+      q(sb.from('mensajes_internos').select('*').eq('pedido_id', id).order('created_at')).catch(() => [])]);
     if (!p) { view().replaceChildren(h('div', { class: 'card empty' }, h('b', null, 'Pedido no encontrado'), h('a', { href: '#pedidos' }, 'Volver a pedidos'))); return; }
     S.ficha = { p, items, pagos };
     const cerrado = ['entregado', 'cancelado'].includes(p.estado);

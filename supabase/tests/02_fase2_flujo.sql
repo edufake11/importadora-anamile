@@ -79,11 +79,12 @@ begin; set local role anon;
 insert into r values ('p1', public.crear_pedido('{"idempotency_key":"bbbbbbbb-0000-4000-8000-000000000001","nombre":"Cliente Fase Dos","dni":"11223344","celular":"955555555",
   "metodo_pago":"yape","items":[{"variante_id":"DA-10641-1","cantidad":3},{"variante_id":"DA-10680","cantidad":2}]}'::jsonb));
 commit;
+insert into r select 'pid', to_jsonb(id) from public.pedidos where codigo = (select v->>'codigo' from r where k='p1');
 begin; set local role authenticated; set local request.jwt.claim.sub = '00000000-0000-0000-0000-00000000000a';
 select public.asignar_pedido((select id from pedidos where codigo = (select v->>'codigo' from r where k='p1')), (select id from empleadas where nombre='Empleada Uno'), 'Prioridad');
 commit;
 begin; set local role authenticated; set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000e1';
-select public.empleada_accion_pedido((select id from pedidos where codigo = (select v->>'codigo' from r where k='p1')), 'confirmar_asignacion');
+select public.empleada_accion_pedido((select (v #>> '{}')::bigint from r where k='pid'), 'confirmar_asignacion');
 insert into r values ('mis1', public.empleada_mis_pedidos());
 commit;
 do $$ declare m jsonb := (select v from r where k='mis1'); begin
@@ -107,7 +108,7 @@ do $$ begin
 end $$;
 commit;
 begin; set local role authenticated; set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000e2';
-do $$ declare pid bigint := (select id from public.pedidos limit 1); begin
+do $$ declare pid bigint := (select (v #>> '{}')::bigint from r where k='pid'); begin
   begin perform public.empleada_accion_pedido(pid, 'cliente_llego'); raise exception 'FALLO: cliente llegó antes de listo';
   exception when raise_exception then if sqlerrm like 'FALLO%' then raise; end if; end;
   begin perform public.empleada_accion_pedido(pid, 'borrar'); raise exception 'FALLO: acción desconocida';
