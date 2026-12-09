@@ -85,21 +85,19 @@ Decisiones clave:
 
 ## 7. Puesta en marcha (lo que falta configurar)
 
-1. Crear una cuenta en https://supabase.com y un proyecto (plan Free, región más cercana: São Paulo).
-2. En **SQL Editor**, pegar y ejecutar `supabase/migrations/20261208000100_fase1_pedidos.sql`.
-3. En **Authentication → Sign In / Providers → Email**: dejar activo el correo y **desactivar “Allow new users to sign up”**.
-4. En **Authentication → Users → Add user**: crear el usuario de Adriana (correo + contraseña de al menos 10 caracteres, “Auto confirm”). Luego en SQL Editor:
-   ```sql
-   insert into public.perfiles (id, nombre, rol)
-   select id, 'Adriana', 'admin' from auth.users where email = 'CORREO-DE-ADRIANA';
-   ```
-   Para un superadministrador, lo mismo con rol `'superadmin'`.
-5. En **Project Settings → API** copiar “Project URL” y la clave “anon / publishable” en `sistema/config.js`. (Nunca la clave `service_role`.)
-6. Publicar (merge a `main`). Desde ese momento aparece “Hacer mi pedido en línea” en la web.
-7. Abrir https://www.importadoraanamile.com/admin/ , ingresar como Adriana y:
-   - En **Empleadas**, registrar a las cuatro empleadas con su celular.
-   - En **Centro de WhatsApp**, asignar la empleada responsable de cada número.
-   - En **Configuración**, escribir los datos de pago de Yape, Plin y transferencia (número y titular).
+El proyecto Supabase ya existe y `sistema/config.js` ya tiene su URL y su clave pública. Falta (en este orden):
+
+1. **Migración** · Supabase → *SQL Editor* → *New query* → pegar todo `supabase/migrations/20261208000100_fase1_pedidos.sql` → *Run*. Debe terminar en "Success. No rows returned". Ejecutarla **una sola vez**.
+2. **Verificación** · *New query* → pegar `supabase/verificar-seguridad.sql` → *Run*. Muestra un mensaje rojo que empieza con `RESULTADO: 23 OK, 0 FALLOS` (el rojo es intencional: así se deshacen los datos de prueba).
+3. **Autenticación** · *Authentication → Sign In / Providers*: desactivar **"Allow new users to sign up"**; en *Email*, dejar activo el correo. En *Authentication → URL Configuration*: *Site URL* = `https://www.importadoraanamile.com`.
+4. **Usuario de Adriana** · *Authentication → Users → Add user → Create new user*: su correo y una contraseña de al menos 10 caracteres, con *Auto Confirm User*. Luego en SQL Editor, `supabase/crear-usuario-adriana.sql` con su correo.
+5. **Publicar** · unir el PR a `main`. En ese momento aparece "Hacer mi pedido en línea" en la web, así que hazlo **después** de los pasos 1 a 4.
+6. **Primer ingreso** · https://www.importadoraanamile.com/admin/ :
+   - **Empleadas**: registrar a las cuatro con su celular.
+   - **Centro de WhatsApp**: asignar la responsable de cada número.
+   - **Configuración**: escribir los datos de pago de Yape, Plin y transferencia (número y titular).
+
+Integración de GitHub en Supabase: la migración se ejecuta a mano (paso 1). Mantener desactivado el despliegue automático de migraciones a producción para que no se intente aplicar dos veces.
 
 ## 8. Copias de seguridad y conservación de datos
 

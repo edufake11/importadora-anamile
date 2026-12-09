@@ -766,7 +766,16 @@ alter table public.notificaciones enable row level security;
 alter table public.auditoria enable row level security;
 alter table public.limites_solicitudes enable row level security;
 
+-- Permisos explícitos (no dependemos de los permisos por defecto del proyecto).
+-- Las políticas RLS de abajo deciden además QUÉ filas ve cada rol.
+grant usage on schema public to anon, authenticated;
 revoke all on all tables in schema public from anon;
+grant select on public.perfiles, public.empleadas, public.configuracion, public.metodos_pago, public.catalogo_variantes,
+  public.clientes, public.pedidos, public.pedido_items, public.pagos, public.asignaciones, public.whatsapp_numeros,
+  public.plantillas_whatsapp, public.notificaciones, public.auditoria to authenticated;
+grant insert, update on public.empleadas, public.metodos_pago, public.whatsapp_numeros, public.plantillas_whatsapp to authenticated;
+grant update on public.configuracion to authenticated;
+grant insert, update, delete on public.perfiles to authenticated;
 revoke insert, update, delete, truncate on public.pedidos, public.pedido_items, public.pagos, public.asignaciones,
   public.clientes, public.auditoria, public.limites_solicitudes, public.catalogo_variantes, public.notificaciones from authenticated;
 revoke truncate on all tables in schema public from authenticated;

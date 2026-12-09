@@ -6,6 +6,6 @@
    NUNCA pegues aquí la clave "service_role" ni la contraseña de la base de datos.
    Mientras estén vacías, la web sigue funcionando como hoy (pedidos por WhatsApp). */
 window.ANAMILE_CONFIG = {
-  SUPABASE_URL: '',
-  SUPABASE_ANON_KEY: ''
+  SUPABASE_URL: 'https://hknfdcmcksxidfffnuvf.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_O8o9ptPbsfyFGdXqux4beA_qXO7Kz5Q'
 };
