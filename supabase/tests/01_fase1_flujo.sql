@@ -144,8 +144,13 @@ commit;
 
 -- 9) Cada empleada ve solo sus pedidos (base para el panel de la Fase 2)
 begin; set local role authenticated; set local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000e1';
-do $$ begin
-  if (select count(*) from public.pedidos) <> 1 then raise exception 'FALLO: empleada 1 no ve su pedido'; end if;
+do $$ declare n int; begin
+  if to_regprocedure('public.empleada_mis_pedidos()') is not null then
+    -- Fase 2 aplicada: sin lectura directa; solo por la función autorizada
+    if (select count(*) from public.pedidos) <> 0 or (select count(*) from public.pedido_items) <> 0 then raise exception 'FALLO: empleada lee la tabla de pedidos'; end if;
+    execute 'select jsonb_array_length(public.empleada_mis_pedidos())' into n;
+    if n <> 1 then raise exception 'FALLO: empleada 1 no ve su pedido'; end if;
+  elsif (select count(*) from public.pedidos) <> 1 then raise exception 'FALLO: empleada 1 no ve su pedido'; end if;
   if (select count(*) from public.pagos) <> 0 then raise exception 'FALLO: empleada ve pagos'; end if;
   if (select count(*) from public.clientes) <> 0 then raise exception 'FALLO: empleada ve clientes'; end if;
   begin perform public.resumen_panel(); raise exception 'FALLO: empleada ve finanzas'; exception when insufficient_privilege then null; end;

@@ -1,6 +1,6 @@
 # Sistema de pedidos de Importadora Anamile
 
-Documento de diagnóstico, plan y puesta en marcha. Fase 1 implementada en esta rama.
+Documento de diagnóstico, plan y puesta en marcha de la Fase 1. La Fase 2 está en `docs/FASE-2.md` y la guía de cuentas en `docs/GUIA-CUENTAS-EMPLEADAS.md`.
 
 ## 1. Diagnóstico de la arquitectura actual
 
@@ -35,8 +35,8 @@ Conclusión: para pedidos, pagos, roles y notificaciones persistentes hace falta
 | 1 | Asignación a empleada + mensaje de WhatsApp generado | ✅ Implementado |
 | 1 | Plantillas de WhatsApp editables, notificaciones internas con sonido opcional | ✅ Implementado |
 | 1 | Exportar pedidos a CSV (Excel) | ✅ Implementado |
-| 2 | Panel de empleadas para celular (usuario propio, sus pedidos, marcar listo/entregado, incidencias, cobros reportados) | Pendiente. La base ya restringe a cada empleada a sus pedidos. |
-| 2 | Solicitudes de videollamada | Pendiente |
+| 2 | Panel de empleadas para celular (`/equipo/`): usuario propio, sus pedidos, preparación, listo, llegada del cliente, solicitud de entrega, observaciones | ✅ Implementado (ver `docs/FASE-2.md`) |
+| 2 | Solicitudes de videollamada y comunicación interna con avisos en tiempo real | ✅ Implementado (ver `docs/FASE-2.md`) |
 | 2 | Consulta de estado por el cliente (código + celular) | Función del servidor lista (`consultar_pedido`); falta la página. |
 | 3 | Inventario con reservas transaccionales, alertas de stock, movimientos | Pendiente (requiere que el negocio cargue el stock real) |
 | 3 | Reportes (diarios/semanales/mensuales, más vendidos, por empleada) | Pendiente |

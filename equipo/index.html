@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#d6125f">
+<title>Equipo Anamile</title>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="manifest" href="equipo.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Playfair+Display:wght@700&display=swap">
+<link rel="stylesheet" href="equipo.css?v=1">
+</head><body>
+<div id="login" class="login" hidden>
+  <form class="login-card" id="loginForm">
+    <img src="../logo-anamile.webp" alt="Importadora Anamile" width="110" height="110">
+    <h1>Equipo Anamile</h1>
+    <p class="muted">Ingresa con tu correo y tu contraseña personal.</p>
+    <label>Correo<input type="email" id="lEmail" autocomplete="username" inputmode="email" required></label>
+    <label>Contraseña<input type="password" id="lPass" autocomplete="current-password" required minlength="8"></label>
+    <p class="err" id="lErr" role="alert" hidden></p>
+    <button class="b b-pri b-full" id="lBtn">Ingresar</button>
+    <p class="muted small">¿Olvidaste tu contraseña? Pídele a Adriana que la restablezca.</p>
+  </form>
+</div>
+<div id="noconfig" class="login" hidden>
+  <div class="login-card"><img src="../logo-anamile.webp" alt="" width="110" height="110"><h1>Falta conectar la base de datos</h1>
+  <p class="muted">Avísale a Adriana: el sistema todavía no está configurado.</p></div>
+</div>
+<div id="app" class="app" hidden>
+  <header class="top">
+    <img src="../logo-sm.png" alt="" width="38" height="38">
+    <div class="top-t"><b id="who">Equipo</b><small id="sub">Importadora Anamile</small></div>
+    <a class="bell" id="bell" href="#avisos" aria-label="Avisos">🔔<span id="bellN" hidden></span></a>
+  </header>
+  <div class="offline" id="offline" hidden>Sin conexión. Los datos se actualizarán al volver la señal.</div>
+  <main id="view" class="view" tabindex="-1"></main>
+  <nav class="tabs" aria-label="Secciones">
+    <a href="#pedidos" data-k="pedidos"><span aria-hidden="true">📦</span>Pedidos<b class="cnt" id="nPed" hidden></b></a>
+    <a href="#videollamadas" data-k="videollamadas"><span aria-hidden="true">🎥</span>Videollamadas<b class="cnt" id="nVid" hidden></b></a>
+    <a href="#mensajes" data-k="mensajes"><span aria-hidden="true">💬</span>Mensajes<b class="cnt" id="nMsg" hidden></b></a>
+    <a href="#cuenta" data-k="cuenta"><span aria-hidden="true">👤</span>Mi cuenta</a>
+  </nav>
+</div>
+<dialog id="dlg"></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="../sistema/vendor/supabase-2.120.0.js"></script>
+<script src="../sistema/config.js?v=1"></script>
+<script src="../sistema/comun.js?v=1"></script>
+<script src="equipo.js?v=1"></script>
+</body></html>

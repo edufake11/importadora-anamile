@@ -31,6 +31,7 @@ function filtros(params) {
       w.push('(' + partes.join(' or ') + ')'); continue;
     }
     const c = ident(k); let m;
+    if ((m = v.match(/^not\.is\.(null|true|false)$/))) { w.push(`${c} is not ${m[1]}`); continue; }
     if ((m = v.match(/^(not\.)?in\.\((.*)\)$/))) w.push(`${m[1] ? 'not ' : ''}${c}::text in (${m[2].split(',').map(x => lit(x.replace(/^"|"$/g, ''))).join(',')})`);
     else if ((m = v.match(/^(eq|gte|lte|gt|lt|neq|is)\.(.*)$/))) {
       const op = { eq: '=', gte: '>=', lte: '<=', gt: '>', lt: '<', neq: '<>', is: 'is' }[m[1]];

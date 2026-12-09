@@ -5,5 +5,7 @@ Disallow: /admin/
 Disallow: /supabase/
 Disallow: /docs/
 Disallow: /pedido.html
+Disallow: /videollamada.html
+Disallow: /equipo/
 
 Sitemap: https://www.importadoraanamile.com/sitemap.xml
