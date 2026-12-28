@@ -29,3 +29,8 @@
 .pd-code{font-size:32px;font-weight:800;color:var(--rose);letter-spacing:1px;margin:0 0 12px}
 .pd-off,.pd-ok{grid-column:1/-1}
 @media (max-width:860px){.pd-grid{grid-template-columns:1fr}.pd-row{grid-template-columns:1fr}}
+
+/* "hidden" manda aunque el bloque use grid: sin esto se veía el formulario vacío bajo el aviso */
+.pd [hidden]{display:none!important}
+.pd h1{font-family:'Playfair Display',Georgia,serif}
+@media (max-width:600px){.pd{padding:18px 14px 60px}.pd-card{padding:18px 16px}.pd-radios label{display:flex;margin:0;padding:9px 0;min-height:44px}.pd-radios input,.pd-check input{width:20px;height:20px;flex:none}.pd-link{display:inline-block;padding:10px 0}}

@@ -28,7 +28,10 @@
   const fallo = e => { console.error(e); toast(A.errorTexto(e), true); };
   async function q(p) { const r = await p; if (r.error) throw r.error; return r.data; }
   const rpc = (fn, args) => q(sb.rpc(fn, args));
-  const view = () => $('view');
+  // Los bloques opcionales llegan como null: se omiten (si no, el navegador escribe la palabra «null»).
+  const V = $('view'), poner = V.replaceChildren.bind(V);
+  V.replaceChildren = (...kids) => poner(...kids.flat(Infinity).filter(x => x != null && x !== false));
+  const view = () => V;
   const cargando = () => view().replaceChildren(h('div', { class: 'loading' }, 'Cargando…'));
   const copiar = async t => { try { await navigator.clipboard.writeText(t); toast('Copiado ✓'); } catch (e) { toast('No se pudo copiar. Selecciónalo y copia manualmente.', true); } };
 
@@ -113,7 +116,14 @@
   function pintarMenu() {
     $('menu').replaceChildren(...MENU.map(([k, ic, t, fase]) => h('a', { href: '#' + k, 'data-k': k }, h('span', { 'aria-hidden': 'true' }, ic), t, fase ? h('span', { class: 'ph' }, fase) : null, ['videollamadas', 'comunicacion'].includes(k) ? h('b', { class: 'mcnt', id: 'mcnt-' + k, hidden: true }) : null)));
   }
-  $('menuBtn').onclick = () => $('side').classList.toggle('open');
+  $('menuBtn').onclick = e => { e.stopPropagation(); $('side').classList.toggle('open'); };
+  document.addEventListener('click', e => { if (!e.target.closest('#side')) $('side').classList.remove('open'); });
+  // En celular las tablas se muestran como tarjetas: cada celda lleva el nombre de su columna.
+  const rotular = () => document.querySelectorAll('#view .tbl-w table').forEach(t => {
+    const cab = [...t.querySelectorAll('thead th')].map(x => x.textContent);
+    t.querySelectorAll('tbody tr').forEach(f => [...f.children].forEach((c, i) => { if (c.dataset.t === undefined) c.dataset.t = cab[i] || ''; }));
+  });
+  new MutationObserver(rotular).observe($('view'), { childList: true, subtree: true });
   window.addEventListener('hashchange', ruta);
   $('qForm').addEventListener('submit', e => { e.preventDefault(); const v = $('q').value.trim(); location.hash = '#pedidos' + (v ? '?q=' + encodeURIComponent(v) : ''); });
 
