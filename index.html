@@ -139,7 +139,7 @@ const setPrice=()=>{const v=g.variants[vi];pr.replaceChildren();const lp=listPri
 if(multi(g)&&!hasSw0&&varies){pr.textContent='Desde '+money(Math.min(...pl));return}
 pr.textContent=money(lp)+UN(g);if(v.price&&v.wholesale)pr.append(el('small','pr2','Mayor (desde '+MINM()+') '+money(v.wholesale).replace(' ','\u00a0')));else if(!v.price&&v.wholesale)pr.append(el('small','pr2','Precio por mayor'))};setPrice();
 d.append(h,code,pr);o.append(ph,d);o.onclick=()=>openModal(g.id,list,vi,o,im);
-const fv=el('button','fav');fv.dataset.g=g.id;fv.type='button';fv.setAttribute('aria-label','Guardar '+g.name+' en favoritos');fv.onclick=e=>{e.stopPropagation();toggleFav(g.id)};ph.append(fv);
+const fv=el('button','fav');fv.dataset.g=g.id;fv.type='button';fv.setAttribute('aria-label','Guardar '+g.name+' en favoritos');{const on=favs.includes(g.id);fv.setAttribute('aria-pressed',on);fv.textContent=on?'♥':'♡'}fv.onclick=e=>{e.stopPropagation();toggleFav(g.id)};ph.append(fv);
 const q=el('button','quick','+');q.dataset.q=g.variants[vi].id;
 q.onclick=e=>{e.stopPropagation();if(SOLD(g.variants[vi]))return openModal(g.id,list,vi,o,im);changeQty(g.variants[vi].id,1,im)};if(ALLSOLD(g))q.hidden=true;q.setAttribute('aria-label','Agregar '+g.name+' a mi selección');
 a.append(o,q);

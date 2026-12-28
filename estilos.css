@@ -454,6 +454,8 @@ body.lock:has(.bnav)::after{display:none}
 .pr .pr2{max-width:calc(100% - 40px)}
 .product{display:flex;flex-direction:column}.product .open{flex:1;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
 .cart-content{min-height:0}
+.m-price .mayor{background:none}
+.toast{max-width:calc(100vw - 28px);overflow:hidden;text-overflow:ellipsis}
 /* carrito: acciones secundarias en pares para que la lista tenga más espacio */
 .checkout{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
 .checkout>*{grid-column:1/-1;min-width:0}
@@ -501,7 +503,7 @@ body.lock:has(.bnav)::after{display:none}
 .bnav a,.bnav button{font-size:10.5px;letter-spacing:-.01em;padding:6px 0}
 .header .btn.ghost{padding:8px 14px;font-size:14px}
 .pp-wrap{padding-left:14px;padding-right:14px}
-.vbtn{width:74px}
+.vbtn{width:76px}.vbtn span{font-size:11.5px;letter-spacing:-.01em}
 }
 @media(max-width:400px){.cat span{font-size:13.5px;padding:10px;overflow-wrap:anywhere}}
 @media(max-width:340px){.cat span{font-size:12.5px;padding:9px 8px}.cat em{font-size:11px;padding:2px 6px}}
