@@ -17,7 +17,7 @@
   }
 
   async function iniciar() {
-    if (!A.listo) { $('vlOff').hidden = false; return; }
+    if (!A.listo || !(window.ANAMILE_CONFIG || {}).VIDEOLLAMADAS_ACTIVAS) { $('vlOff').hidden = false; return; }
     let op;
     try { const r = await A.sb.rpc('opciones_videollamada'); if (r.error) throw r.error; op = r.data; } catch (e) { $('vlOff').hidden = false; return; }
     if (!op || op.activas === false) { $('vlOff').hidden = false; return; }
