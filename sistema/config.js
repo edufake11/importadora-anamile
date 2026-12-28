@@ -7,5 +7,7 @@
    Mientras estén vacías, la web sigue funcionando como hoy (pedidos por WhatsApp). */
 window.ANAMILE_CONFIG = {
   SUPABASE_URL: 'https://hknfdcmcksxidfffnuvf.supabase.co',
-  SUPABASE_ANON_KEY: 'sb_publishable_O8o9ptPbsfyFGdXqux4beA_qXO7Kz5Q'
+  SUPABASE_ANON_KEY: 'sb_publishable_O8o9ptPbsfyFGdXqux4beA_qXO7Kz5Q',
+  // Videollamadas: ocultas por ahora. Pon true para volver a mostrarlas (botón de la web y paneles).
+  VIDEOLLAMADAS_ACTIVAS: false
 };

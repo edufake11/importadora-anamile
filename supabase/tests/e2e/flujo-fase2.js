@@ -30,7 +30,7 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
   async function nuevaPagina(w, hgt, escala) {
     const ctx = await browser.newContext({ viewport: { width: w || 1360, height: hgt || 900 }, deviceScaleFactor: escala || 1, locale: 'es-PE', timezoneId: 'America/Lima', hasTouch: w < 500, isMobile: w < 500 });
     await ctx.route('https://prueba.supabase.co/**', r => manejar(r, estado));
-    await ctx.route('**/sistema/config.js*', r => r.fulfill({ contentType: 'text/javascript', body: "window.ANAMILE_CONFIG={SUPABASE_URL:'https://prueba.supabase.co',SUPABASE_ANON_KEY:'clave-publica-de-prueba'};" }));
+    await ctx.route('**/sistema/config.js*', r => r.fulfill({ contentType: 'text/javascript', body: "window.ANAMILE_CONFIG={SUPABASE_URL:'https://prueba.supabase.co',SUPABASE_ANON_KEY:'clave-publica-de-prueba',VIDEOLLAMADAS_ACTIVAS:true};" }));  // en producción están ocultas (config.js); aquí se prueban activadas
     await ctx.route('https://fonts.googleapis.com/**', r => r.abort()); await ctx.route('https://www.googletagmanager.com/**', r => r.abort());
     const page = await ctx.newPage(); paginas.push(page);
     page.on('console', m => { if (m.type() === 'error' && !/realtime|websocket|ERR_NAME_NOT_RESOLVED|fonts|Failed to load resource|ViewTransition|No existe un usuario con ese correo/i.test(m.text())) errores.push(m.text()); });

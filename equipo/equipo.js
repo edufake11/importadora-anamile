@@ -355,5 +355,9 @@
     if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('../sw.js').catch(() => { });
   }
 
+  if (!(window.ANAMILE_CONFIG || {}).VIDEOLLAMADAS_ACTIVAS) {  // videollamadas ocultas por ahora (sistema/config.js)
+    const t = document.querySelector('.tabs a[data-k=videollamadas]'); if (t) t.remove();
+    document.querySelector('.tabs').style.gridTemplateColumns = 'repeat(3,1fr)';
+  }
   arrancar();
 })();

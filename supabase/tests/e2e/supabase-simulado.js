@@ -7,10 +7,11 @@ const DB = process.env.ANAMILE_TEST_DB || 'anamile_test';
 const lit = v => v === null || v === undefined ? 'null' : "'" + String(v).replace(/'/g, "''") + "'";
 const ident = s => { if (!/^[a-z_][a-z0-9_]*$/.test(s)) throw new Error('identificador inválido ' + s); return s; };
 
+// El SQL va por la entrada estándar: el catálogo completo supera el límite de 128 KB de un argumento.
 function sql(texto, uid) {
   const pre = uid ? `set local role authenticated; set local request.jwt.claim.sub = ${lit(uid)};` : 'set local role anon;';
   try {
-    const out = execFileSync('runuser', ['-u', 'postgres', '--', 'psql', '-d', DB, '-qAtX', '-v', 'ON_ERROR_STOP=1', '-c', `begin; ${pre} ${texto}; commit;`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    const out = execFileSync('runuser', ['-u', 'postgres', '--', 'psql', '-d', DB, '-qAtX', '-v', 'ON_ERROR_STOP=1'], { input: `begin; ${pre} ${texto}; commit;`, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], maxBuffer: 64 * 1024 * 1024 });
     return { ok: true, out: out.trim() };
   } catch (e) {
     const m = String(e.stderr || e.message).match(/ERROR:\s+(.*)/);
@@ -18,7 +19,7 @@ function sql(texto, uid) {
   }
 }
 function sqlAdmin(texto) {
-  return execFileSync('runuser', ['-u', 'postgres', '--', 'psql', '-d', DB, '-qAtX', '-v', 'ON_ERROR_STOP=1', '-c', texto], { encoding: 'utf8' }).trim();
+  return execFileSync('runuser', ['-u', 'postgres', '--', 'psql', '-d', DB, '-qAtX', '-v', 'ON_ERROR_STOP=1'], { input: texto, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).trim();
 }
 
 // Traduce el subconjunto de filtros de PostgREST que usan los paneles.

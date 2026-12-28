@@ -4,6 +4,7 @@
 (function () {
   'use strict';
   const A = window.Anamile, sb = A.sb, $ = id => document.getElementById(id);
+  const VIDEO = !!(window.ANAMILE_CONFIG || {}).VIDEOLLAMADAS_ACTIVAS;  // videollamadas ocultas por ahora (sistema/config.js)
   const S = { yo: null, empleadas: [], metodos: [], plantillas: [], config: {}, numeros: [], notifN: -1, sonido: localStorage.getItem('anamile_sonido') === '1' };
 
   // ---------- DOM seguro (sin innerHTML con datos) ----------
@@ -111,7 +112,7 @@
     ['videollamadas', '🎥', 'Videollamadas'], ['comunicacion', '✉️', 'Comunicación'], ['whatsapp', '💬', 'Centro de WhatsApp'], ['reportes', '📈', 'Reportes', 'Fase 3'],
     ['configuracion', '⚙️', 'Configuración']];
   function pintarMenu() {
-    $('menu').replaceChildren(...MENU.map(([k, ic, t, fase]) => h('a', { href: '#' + k, 'data-k': k }, h('span', { 'aria-hidden': 'true' }, ic), t, fase ? h('span', { class: 'ph' }, fase) : null, ['videollamadas', 'comunicacion'].includes(k) ? h('b', { class: 'mcnt', id: 'mcnt-' + k, hidden: true }) : null)));
+    $('menu').replaceChildren(...MENU.filter(([k]) => k !== 'videollamadas' || VIDEO).map(([k, ic, t, fase]) => h('a', { href: '#' + k, 'data-k': k }, h('span', { 'aria-hidden': 'true' }, ic), t, fase ? h('span', { class: 'ph' }, fase) : null, ['videollamadas', 'comunicacion'].includes(k) ? h('b', { class: 'mcnt', id: 'mcnt-' + k, hidden: true }) : null)));
   }
   $('menuBtn').onclick = () => $('side').classList.toggle('open');
   window.addEventListener('hashchange', ruta);
@@ -156,11 +157,11 @@
         k(r.cobrado_dia, 'Cobrado hoy (pagos confirmados)', '#pagos?estado=confirmado', '#1f8a4c', false, true), k(r.cobrado_mes, 'Cobrado en el mes', '#pagos?estado=confirmado', '#1f8a4c', false, true),
         k(r.por_cobrar, 'Pendiente de cobro', '#pedidos?pago=pendiente', '#b3261e', false, true),
         k(r.pagos_por_verificar, 'Pagos por verificar', '#pagos?estado=reportado', '#a15c00', true)),
-      h('div', { class: 'sec-t' }, 'Equipo y videollamadas'),
+      h('div', { class: 'sec-t' }, VIDEO ? 'Equipo y videollamadas' : 'Equipo'),
       h('div', { class: 'kpis' },
         k(r.clientes_esperando || 0, 'Clientes esperando en tienda', '#pedidos?estado=listo', '#1f8a4c', true), k(r.entregas_por_confirmar || 0, 'Entregas por confirmar', '#pedidos?estado=listo', '#d6125f', true),
         k(r.sin_confirmar_empleada || 0, 'Encargos sin confirmar por la empleada', '#pedidos?estado=asignado,en_preparacion', '#6b3fa0', true),
-        k(r.videollamadas || 0, 'Videollamadas pendientes', '#videollamadas', '#a15c00', true), k(r.videollamadas_activas || 0, 'Videollamadas en curso', '#videollamadas?estado=asignada,en_atencion', '#1d5fa8'),
+        VIDEO ? k(r.videollamadas || 0, 'Videollamadas pendientes', '#videollamadas', '#a15c00', true) : null, VIDEO ? k(r.videollamadas_activas || 0, 'Videollamadas en curso', '#videollamadas?estado=asignada,en_atencion', '#1d5fa8') : null,
         k(r.mensajes_sin_leer || 0, 'Mensajes sin leer', '#comunicacion', '#d6125f', true)),
       atenderYa.length ? h('div', { class: 'card', style: 'border:2px solid #1f8a4c' }, h('h2', null, '🙋 Requieren tu confirmación ahora'),
         atenderYa.map(p => h('a', { class: 'pago', href: '#pedido/' + p.id, style: 'text-decoration:none;color:inherit' }, h('span', { class: 'code' }, p.codigo), h('span', null, p.cliente_nombre),
